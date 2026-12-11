@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 define( 'WQA_VERSION',    '1.5.0' );
 define( 'WQA_FREE_LIMIT', 25 );
 define( 'WQA_FILE',       __FILE__ );
-define( 'WQA_GITHUB',     'portallcomua/woo-quick-add' );
+define( 'WQA_GITHUB',     'portallcomua/woo-quick-add-pro' );
 
 // ── WooCommerce HPOS сумісність ────────────────────────────────────────
 add_action( 'before_woocommerce_init', function () {
@@ -70,7 +70,14 @@ class WQA_Updater {
         if ( is_wp_error( $resp ) ) return null;
         $d = json_decode( wp_remote_retrieve_body( $resp ) );
         if ( ! $d || ! isset( $d->tag_name ) ) return null;
-        return (object)[ 'version' => ltrim( $d->tag_name, 'v' ), 'zip' => $d->zipball_url, 'url' => $d->html_url ];
+        $zip = $d->zipball_url;
+        foreach ( (array) ( $d->assets ?? array() ) as $asset ) {
+            if ( ! empty( $asset->name ) && 'woo-quick-add-pro.zip' === $asset->name && ! empty( $asset->browser_download_url ) ) {
+                $zip = $asset->browser_download_url;
+                break;
+            }
+        }
+        return (object)[ 'version' => ltrim( $d->tag_name, 'v' ), 'zip' => $zip, 'url' => $d->html_url ];
     }
 }
 new WQA_Updater( WQA_FILE, WQA_GITHUB );
